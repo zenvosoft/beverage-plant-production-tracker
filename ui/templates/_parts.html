@@ -1,0 +1,18 @@
+{{define "inuse"}}{{if .}}{{badge "good" "Active"}}{{else}}{{badge "muted" "Inactive"}}{{end}}{{end}}
+{{define "bstate"}}{{if eq . "making"}}{{badge "warn" "Being made"}}{{else if eq . "ready"}}{{badge "good" "Ready"}}{{else if eq . "empty"}}{{badge "muted" "Empty"}}{{else}}{{badge "bad" "Dumped"}}{{end}}{{end}}
+{{define "rstate"}}{{if eq . "running"}}{{badge "info" "Running"}}{{else if eq . "done"}}{{badge "good" "Finished"}}{{else}}{{badge "muted" "Cancelled"}}{{end}}{{end}}
+{{define "missing"}}{{if eq . "CIP"}}{{badge "bad" "needs CIP"}}{{else if eq . "rinse"}}{{badge "warn" "needs a rinse"}}{{else}}{{badge "good" "can start"}}{{end}}{{end}}
+{{define "kind"}}{{if eq . "tank"}}Syrup tank{{else}}Filling line{{end}}{{end}}
+{{define "history"}}
+<h2>History</h2>
+<div class="table-wrap"><table class="stack">
+<thead><tr><th>When</th><th>Who</th><th>Action</th><th>Detail</th></tr></thead>
+<tbody>{{range .}}<tr><td data-label="When">{{datetime .CreatedAt}}</td><td data-label="Who">{{.Actor}}</td><td data-label="Action">{{.Action}}</td><td data-label="Detail">{{.Detail}}</td></tr>
+{{else}}<tr><td colspan="4" class="empty">No history.</td></tr>{{end}}</tbody></table></div>
+{{end}}
+{{define "batchrows"}}<div class="table-wrap"><table class="stack"><thead><tr><th>Batch</th><th>Drink</th><th>Tank</th><th>Start</th><th class="num">Brix</th><th class="num">Volume</th><th class="num">Used</th><th class="num">Rest</th><th>State</th></tr></thead>
+<tbody>{{range .}}<tr><td data-label="Batch"><a href="/syrup/{{.ID}}">{{.Number}}</a></td><td data-label="Drink">{{.Beverage.Name}}</td><td data-label="Tank">{{.Tank.Code}}</td><td data-label="Start">{{datetime .StartedAt}}</td><td class="num" data-label="Brix">{{if .Tested}}{{num .Brix}}{{else}}–{{end}}</td><td class="num" data-label="Volume">{{if .Tested}}{{num .Litres}} L{{else}}–{{end}}</td><td class="num" data-label="Used">{{num .Used}} L</td><td class="num" data-label="Rest">{{if .Tested}}{{num .Rest}} L{{else}}–{{end}}</td><td data-label="State"><span>{{template "bstate" .State}}{{if .Expired}} {{badge "bad" "too old"}}{{end}}</span></td></tr>
+{{else}}<tr><td colspan="9" class="empty">No syrup batches found.</td></tr>{{end}}</tbody></table></div>{{end}}
+{{define "runrows"}}<div class="table-wrap"><table class="stack"><thead><tr><th>Lot</th><th>Article</th><th>Line</th><th>Start</th><th class="num">Filled</th><th class="num">Packed</th><th class="num">Efficiency</th><th class="num">Syrup yield</th><th>State</th></tr></thead>
+<tbody>{{range .}}{{$r := .Result}}<tr><td data-label="Lot"><a href="/runs/{{.ID}}">{{.Lot}}</a></td><td data-label="Article">{{.Article.Name}}</td><td data-label="Line">{{.Line.Code}}</td><td data-label="Start">{{datetime .From}}</td><td class="num" data-label="Filled">{{$r.Filled}}</td><td class="num" data-label="Packed">{{$r.Packed}}</td><td class="num" data-label="Efficiency">{{pct $r.Efficiency}}</td><td class="num" data-label="Syrup yield">{{if $r.Syrup}}{{pct $r.SyrupYield}}{{else}}–{{end}}</td><td data-label="State"><span>{{template "rstate" .State}}{{if $r.Held}} {{badge "bad" "pallets held"}}{{end}}</span></td></tr>
+{{else}}<tr><td colspan="9" class="empty">No filling runs found.</td></tr>{{end}}</tbody></table></div>{{end}}

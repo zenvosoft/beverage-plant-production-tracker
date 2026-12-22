@@ -1,0 +1,6 @@
+{{define "content"}}
+<div class="page-head"><h1>Filling runs</h1><div class="actions">{{if can $ "operator"}}<a class="button" href="/runs/new">Start filling run</a>{{end}}<a class="button ghost" href="{{.D.Export}}">Export CSV</a></div></div>
+<form method="get" class="filters">{{choose .D.F "line" "Line" .D.Lines}}{{choose .D.F "drink" "Drink" .D.Drinks}}{{choose .D.F "state" "State" .D.States}}{{input .D.F "from" "From" "date"}}{{input .D.F "to" "To" "date"}}{{input .D.F "q" "Lot" "search"}}<button type="submit">Filter</button></form>
+{{template "runrows" .D.Rows}}
+{{pager .D.Pager}}
+{{end}}

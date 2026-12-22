@@ -1,0 +1,16 @@
+{{define "content"}}
+<div class="page-head"><h1>Plant now</h1>{{if can $ "operator"}}<div class="actions"><a class="button" href="/runs/new">Start filling run</a><a class="button ghost" href="/syrup/new">Start syrup</a></div>{{end}}</div>
+<div id="live" data-refresh="20">
+{{if .D.Overdue}}<p class="flash error">CIP is overdue. <a href="/equipment">Tanks and lines</a> to clean: {{.D.Overdue}}.</p>{{end}}
+<h2>Syrup room</h2>
+{{if .D.Tanks}}<div class="tanks">{{range .D.Tanks}}{{$b := $.D.Batch .ID}}<a class="tank" href="{{if $b}}/syrup/{{$b.ID}}{{else}}/equipment/{{.ID}}{{end}}"><span class="vessel"><span class="fill" style="height:{{if $b}}{{printf "%.1f" $b.RestPct}}{{else}}0{{end}}%"></span></span><span class="tank-text"><strong>{{.Code}}</strong> {{if $b}}{{template "bstate" $b.State}}<br>{{$b.Beverage.Name}}<br><small>{{if $b.Tested}}{{num $b.Rest}} L left{{else}}{{num $b.Planned}} L planned{{end}}{{if eq $b.State "ready"}}<br>{{if $b.Expired}}<strong class="neg">too old since {{datetime $b.UseBy}}</strong>{{else}}use by {{datetime $b.UseBy}}{{end}}{{end}}</small>{{else}}{{badge "muted" "Free"}}<br><small>{{if .Hygiene.Last}}last {{.Hygiene.Last.Name}}<br>{{end}}{{if .Hygiene.Overdue}}CIP overdue{{else}}CIP before {{datetime .Hygiene.CIPDue}}{{end}}</small>{{end}}</span></a>{{end}}</div>{{else}}<p class="card empty">No tanks yet. Add drinks with their syrup recipe, then tanks, lines and articles.</p>{{end}}
+<h2>Filling lines</h2>
+{{range .D.Lines}}<section class="card line">{{$r := .Run}}
+<div class="line-head"><h3><a href="/equipment/{{.Line.ID}}">{{.Line.Label}}</a></h3>{{if $r}}{{$s := $r.Standing}}{{if $s}}{{badge "bad" (printf "Stopped: %s" $s.Reason)}}{{else}}{{badge "good" "Running"}}{{end}}{{if $r.CheckLate}}{{badge "warn" "check is due"}}{{end}}{{with $r.LastCheck}}{{if not .OK}}{{badge "bad" "last check not good"}}{{end}}{{end}}{{else}}{{badge "muted" "Free"}}{{end}}</div>
+{{if $r}}{{$x := $r.Result}}<p><a href="/runs/{{$r.ID}}">Lot {{$r.Lot}}</a>, {{$r.Article.Name}}, since {{datetime $r.From}}{{with $r.Standing}}. Stopped since {{datetime .From}}{{end}}.</p>
+<div class="figures"><span><strong>{{$x.Filled}}</strong> filled</span><span><strong>{{$x.Packed}}</strong> packed</span><span><strong>{{pct $x.Efficiency}}</strong> efficiency</span><span><strong>{{if $x.Syrup}}{{pct $x.SyrupYield}}{{else}}–{{end}}</strong> syrup yield</span><span><strong>{{num $x.Unplanned}} h</strong> lost in stops</span></div>
+{{else}}<p class="hint">{{if .Line.Hygiene.Last}}Last drink: {{.Line.Hygiene.Last.Name}}, until {{datetime .Line.Hygiene.LastEnd}}. {{end}}{{if .Line.Hygiene.Overdue}}CIP is overdue.{{else}}CIP before {{datetime .Line.Hygiene.CIPDue}}.{{end}}</p>{{end}}</section>
+{{else}}<p class="card empty">No filling lines yet.</p>{{end}}
+{{if .D.Held}}<h2>Held pallets to decide</h2>{{template "runrows" .D.Held}}{{end}}
+</div>
+{{end}}

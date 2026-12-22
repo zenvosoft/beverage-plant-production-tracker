@@ -1,0 +1,17 @@
+{{define "content"}}
+{{$b := .D.Beverage}}{{$f := .D.F}}{{$boss := can $ "supervisor"}}
+<div class="page-head"><h1>{{$b.Label}} {{template "inuse" $b.Active}}</h1>{{if $boss}}<a class="button ghost" href="/beverages/{{$b.ID}}/edit">Edit</a>{{end}}</div>
+<div class="stats">
+<div class="stat"><strong>{{num $b.SyrupBrix}} ± {{num $b.SyrupTol}}</strong><span>Brix of the syrup</span></div>
+<div class="stat"><strong>{{num $b.Ratio}} : 1</strong><span>water to syrup, by volume</span></div>
+<div class="stat"><strong>{{num $b.Brix}} ± {{num $b.BrixTol}}</strong><span>Brix of the drink</span></div>
+<div class="stat"><strong>{{if $b.CO2}}{{num $b.CO2}} ± {{num $b.CO2Tol}}{{else}}still{{end}}</strong><span>volumes of CO2</span></div>
+<div class="stat"><strong>{{num $b.HoldHours}} h</strong><span>life of the syrup</span></div>
+</div>
+{{if not $b.MixFits}}<section class="card findings"><h2>Syrup, ratio and drink do not fit together</h2><p>{{num $b.SyrupBrix}} Brix with {{num $b.Ratio}} parts of water give {{num $b.MixedBrix}} Brix, not {{num $b.Brix}}.</p></section>{{else}}<p class="hint">Syrup and ratio give {{num $b.MixedBrix}} Brix in the drink. Allergen: {{or $b.Allergen "none"}}. Strength of flavour and colour: {{$b.Strength}} of 5.</p>{{end}}
+<h2>Recipe for 1000 L of syrup</h2>
+<div class="table-wrap"><table><thead><tr><th>Material</th><th class="num">Amount</th>{{if $boss}}<th></th>{{end}}</tr></thead><tbody>{{range .D.Materials}}<tr><td>{{.Name}}</td><td class="num">{{.Text}} {{.Unit}}</td>{{if $boss}}<td><form method="post" action="/materials/{{.ID}}/delete">{{csrf $}}<button class="ghost small" type="submit">Remove</button></form></td>{{end}}</tr>{{else}}<tr><td colspan="3" class="empty">No recipe yet.</td></tr>{{end}}</tbody></table></div>
+{{if $boss}}<form method="post" action="/beverages/{{$b.ID}}/material" class="card no-print">{{csrf $}}<h2>Add or change a material</h2><div class="form-grid">{{input $f "name" "Material" "text" "required" "maxlength=60"}}{{input $f "per_1000" "Amount for 1000 L" "number" "required" "min=0.0001" "step=any"}}{{input $f "unit" "Unit" "text" "required" "maxlength=10"}}</div><button type="submit">Save material</button></form>{{end}}
+<h2>Articles</h2><p>{{range $k, $a := .D.Articles}}{{if $k}}, {{end}}{{$a.Label}}{{else}}No article yet.{{end}}</p>
+{{template "history" .D.History}}
+{{end}}

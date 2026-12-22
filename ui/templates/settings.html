@@ -1,0 +1,9 @@
+{{define "content"}}
+<h1>Plant rules</h1>
+<form method="post" class="card">
+{{csrf $}}{{formerror .D}}
+<div class="form-grid">{{input .D "dose_tol" "Tolerance of weighed materials, %" "number" "required" "min=0" "max=20" "step=any"}}{{input .D "check_minutes" "Longest time between two quality checks, minutes" "number" "required" "min=5" "max=1440" "step=1"}}{{input .D "cip_hours" "Longest time between two CIP, hours" "number" "required" "min=1" "max=720" "step=any"}}</div>
+<div class="form-grid">{{textarea .D "unplanned" "Stop reasons, one in a row"}}{{textarea .D "planned" "Planned stops that do not count against the line"}}</div>
+<button type="submit">Save</button>
+</form>
+{{end}}

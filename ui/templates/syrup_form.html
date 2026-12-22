@@ -1,0 +1,9 @@
+{{define "content"}}
+<h1>Start syrup</h1>
+<form method="post" class="card">
+{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">{{input .D.F "number" "Batch number" "text" "required" "maxlength=30"}}{{choose .D.F "beverage_id" "Drink" .D.Drinks "required"}}{{choose .D.F "tank_id" "Tank" .D.Tanks "required"}}{{input .D.F "litres" "Volume, L" "number" "required" "min=1" "step=any"}}{{input .D.F "at" "Start" "datetime-local" "required"}}</div>
+<p class="hint">The tank must be empty and clean enough for this drink.</p>
+<div class="actions"><button type="submit">Start</button><a class="button ghost" href="/syrup">Cancel</a></div>
+</form>
+{{end}}

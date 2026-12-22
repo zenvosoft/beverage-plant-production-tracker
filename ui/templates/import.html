@@ -1,0 +1,13 @@
+{{define "content"}}
+<h1>Import counters</h1>
+<form method="post" class="card" enctype="multipart/form-data">
+{{csrf $}}{{formerror .D}}
+<div class="field"><label for="file">CSV file of the line</label><input id="file" type="file" name="file" accept=".csv,.txt,text/csv"></div>
+{{textarea .D "text" "or paste the lines"}}
+<button type="submit">Import</button>
+</form>
+<section class="card"><h2>Format</h2>
+<pre>lot,filled,rejected
+L6125A,48200,310</pre>
+<p class="hint">The counters run from the start of the lot. The lot must be running. Semicolons are accepted. If one line is wrong, nothing is booked.</p></section>
+{{end}}

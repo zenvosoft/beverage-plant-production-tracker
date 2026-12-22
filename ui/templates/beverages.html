@@ -1,0 +1,6 @@
+{{define "content"}}
+<div class="page-head"><h1>Drinks</h1>{{if can $ "supervisor"}}<a class="button" href="/beverages/new">Add drink</a>{{end}}</div>
+<div class="table-wrap"><table class="stack"><thead><tr><th>Drink</th><th class="num">Syrup Brix</th><th class="num">Water to syrup</th><th class="num">Drink Brix</th><th class="num">CO2</th><th>Allergen</th><th class="num">Strength</th><th>State</th></tr></thead>
+<tbody>{{range .D}}<tr><td data-label="Drink"><a href="/beverages/{{.ID}}">{{.Label}}</a></td><td class="num" data-label="Syrup Brix">{{num .SyrupBrix}} ± {{num .SyrupTol}}</td><td class="num" data-label="Water to syrup">{{num .Ratio}} : 1</td><td class="num" data-label="Drink Brix">{{num .Brix}} ± {{num .BrixTol}}</td><td class="num" data-label="CO2">{{if .CO2}}{{num .CO2}} ± {{num .CO2Tol}}{{else}}still{{end}}</td><td data-label="Allergen">{{or .Allergen "–"}}</td><td class="num" data-label="Strength">{{.Strength}}</td><td data-label="State">{{template "inuse" .Active}}</td></tr>
+{{else}}<tr><td colspan="8" class="empty">No drinks yet.</td></tr>{{end}}</tbody></table></div>
+{{end}}

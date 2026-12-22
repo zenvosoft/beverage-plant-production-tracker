@@ -1,0 +1,6 @@
+{{define "content"}}
+<h1>Trace a lot</h1>
+<form method="get" class="filters">{{input .D.F "q" "Lot of a material, syrup batch or lot on the container" "search" "required"}}<button type="submit">Trace</button></form>
+{{if .D.Q}}<h2>Syrup batches</h2>{{template "batchrows" .D.Batches}}<h2>Filling runs</h2>{{template "runrows" .D.Runs}}
+<p class="hint">A material lot leads to every syrup batch that contains it and to every lot filled from these batches. A lot on the container leads back to its syrup. The batch page shows the material lots.</p>{{end}}
+{{end}}

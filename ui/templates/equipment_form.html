@@ -1,0 +1,9 @@
+{{define "content"}}
+<h1>{{if .D.New}}Add tank or line{{else}}Edit tank or line{{end}}</h1>
+<form method="post" class="card">
+{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">{{input .D.F "code" "Code" "text" "required" "maxlength=20"}}{{input .D.F "name" "Name" "text" "required" "maxlength=60"}}{{choose .D.F "kind" "Kind" .D.Kinds "required"}}{{input .D.F "capacity" "Tank: capacity, L" "number" "min=0" "step=any"}}{{input .D.F "speed" "Line: nominal speed, containers an hour" "number" "min=0" "step=any"}}</div>
+{{if not .D.New}}{{checkbox .D.F "active" "Active"}}{{end}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div>
+</form>
+{{end}}

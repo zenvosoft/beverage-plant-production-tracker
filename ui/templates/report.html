@@ -1,0 +1,19 @@
+{{define "content"}}
+{{$t := .D.R.Total}}
+<div class="page-head"><h1>Report</h1><a class="button ghost" href="{{.D.Export}}">Export CSV</a></div>
+<form method="get" class="filters">{{choose .D.F "line" "Line" .D.Lines}}{{choose .D.F "drink" "Drink" .D.Drinks}}{{input .D.F "from" "From" "date"}}{{input .D.F "to" "To (included)" "date"}}<button type="submit">Show</button></form>
+<div class="stats">
+<div class="stat"><strong>{{pct $t.Efficiency}}</strong><span>Line efficiency, {{$t.Runs}} finished lots</span></div>
+<div class="stat"><strong>{{num $t.Litres}} L</strong><span>packed</span></div>
+<div class="stat"><strong>{{pct $t.SyrupYield}}</strong><span>Syrup yield, {{num $t.LostDrink}} L drink lost</span></div>
+<div class="stat"><strong>{{num .D.R.SyrupLost}} L</strong><span>syrup left in tanks or dumped, {{num .D.R.LostPct}}%</span></div>
+<div class="stat"><strong>{{num $t.Overfill}} L</strong><span>filled above nominal content, minus is below</span></div>
+</div>
+<section class="card"><h2>Stops</h2>{{if .D.Bars}}{{bars .D.Bars}}{{else}}<p class="empty">No stops in this period.</p>{{end}}</section>
+<h2>Lines</h2>{{template "groups" .D.R.Lines}}
+<h2>Drinks</h2>{{template "groups" .D.R.Drinks}}
+<p class="hint">Finished lots count on the day they started, syrup batches on the day they were closed. A choice of a line does not change the syrup left in tanks.</p>
+{{end}}
+{{define "groups"}}<div class="table-wrap"><table class="stack tight"><thead><tr><th>Name</th><th class="num">Lots</th><th class="num">Time</th><th class="num">Filled</th><th class="num">Packed</th><th class="num">Efficiency</th><th class="num">Availability</th><th class="num">Performance</th><th class="num">Quality</th><th class="num">Syrup yield</th></tr></thead>
+<tbody>{{range .}}<tr><td data-label="Name">{{.Name}}</td><td class="num" data-label="Lots">{{.Runs}}</td><td class="num" data-label="Time">{{num .Hours}} h</td><td class="num" data-label="Filled">{{.Filled}}</td><td class="num" data-label="Packed">{{.Packed}}</td><td class="num" data-label="Efficiency"><strong>{{pct .Efficiency}}</strong></td><td class="num" data-label="Availability">{{pct .Availability}}</td><td class="num" data-label="Performance">{{pct .Performance}}</td><td class="num" data-label="Quality">{{pct .Quality}}</td><td class="num" data-label="Syrup yield">{{pct .SyrupYield}}</td></tr>
+{{else}}<tr><td colspan="10" class="empty">No finished lots in this period.</td></tr>{{end}}</tbody></table></div>{{end}}

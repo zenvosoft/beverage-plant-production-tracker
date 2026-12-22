@@ -1,0 +1,13 @@
+{{define "content"}}
+<h1>{{if .D.New}}Add drink{{else}}Edit drink{{end}}</h1>
+<form method="post" class="card">
+{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">{{input .D.F "code" "Code" "text" "required" "maxlength=20"}}{{input .D.F "name" "Name" "text" "required" "maxlength=60"}}</div>
+<h2>Syrup</h2><div class="form-grid">{{input .D.F "syrup_brix" "Brix" "number" "required" "min=0" "max=80" "step=any"}}{{input .D.F "syrup_tol" "Tolerance, ±" "number" "required" "min=0.01" "max=5" "step=any"}}{{input .D.F "hold_hours" "Life after the test, hours" "number" "required" "min=1" "max=720" "step=any"}}</div>
+<h2>Drink</h2><div class="form-grid">{{input .D.F "ratio" "Parts of water for one part of syrup" "number" "required" "min=0" "max=50" "step=any"}}{{input .D.F "brix" "Brix" "number" "required" "min=0" "max=80" "step=any"}}{{input .D.F "brix_tol" "Tolerance, ±" "number" "required" "min=0.01" "max=5" "step=any"}}{{input .D.F "co2" "CO2, volumes (0 = still)" "number" "min=0" "max=8" "step=any"}}{{input .D.F "co2_tol" "Tolerance of CO2, ±" "number" "min=0" "max=2" "step=any"}}</div>
+<h2>Cleaning after it</h2><div class="form-grid">{{input .D.F "allergen" "Allergen (empty = none)" "text" "maxlength=40"}}{{input .D.F "strength" "Strength of flavour and colour, 1 to 5" "number" "required" "min=1" "max=5" "step=1"}}</div>
+{{if not .D.New}}{{checkbox .D.F "active" "Active"}}{{end}}
+<p class="hint">New values apply to batches and lots that start from now on.</p>
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div>
+</form>
+{{end}}

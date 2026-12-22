@@ -1,0 +1,17 @@
+{{define "content"}}
+{{$e := .D.Equipment}}{{$h := .D.Hygiene}}{{$f := .D.F}}
+<div class="page-head"><h1>{{$e.Label}} {{template "inuse" $e.Active}}</h1>{{if can $ "supervisor"}}<a class="button ghost" href="/equipment/{{$e.ID}}/edit">Edit</a>{{end}}</div>
+<div class="stats">
+<div class="stat"><strong>{{if eq $e.Kind "tank"}}{{num $e.Capacity}} L{{else}}{{num $e.Speed}}{{end}}</strong><span>{{if eq $e.Kind "tank"}}capacity{{else}}containers an hour{{end}}</span></div>
+<div class="stat"><strong class="when">{{or $h.Busy "Free"}}</strong><span>{{if $h.Last}}{{if $h.Busy}}with{{else}}last drink:{{end}} {{$h.Last.Name}}{{else}}never used{{end}}</span></div>
+<div class="stat{{if $h.Overdue}} bad{{end}}"><strong class="when">{{if $h.LastCIP.IsZero}}never{{else}}{{datetime $h.LastCIP}}{{end}}</strong><span>last CIP{{if not $h.LastCIP.IsZero}}, next before {{datetime $h.CIPDue}}{{end}}</span></div>
+</div>
+<div class="grid two">
+{{if can $ "operator"}}<form method="post" action="/equipment/{{$e.ID}}/clean" class="card no-print">{{csrf $}}<h2>Book a cleaning</h2><div class="form-grid">{{choose $f "kind" "Kind" .D.Kinds "required"}}{{input $f "from" "Start" "datetime-local" "required"}}{{input $f "to" "End" "datetime-local" "required"}}{{input $f "temp" "Highest temperature, °C" "number" "min=0" "max=150" "step=any"}}{{input $f "note" "Programme or note" "text" "maxlength=200"}}</div>{{checkbox $f "ok" "The final rinse is free of chemicals and flavour"}}<button type="submit">Save cleaning</button><p class="hint">Without the check mark the cleaning does not count.</p></form>{{end}}
+<section class="card"><h2>What can come next</h2>{{if $h.Busy}}<p class="hint">In use by {{$h.Busy}}. The list shows what is needed after it.</p>{{end}}<table><tbody>{{range .D.Next}}<tr><td>{{.Beverage.Name}}{{if .Beverage.Allergen}}<br><small>contains {{.Beverage.Allergen}}</small>{{end}}</td><td>{{template "missing" .Missing}}</td></tr>{{else}}<tr><td class="empty">No drinks yet.</td></tr>{{end}}</tbody></table></section>
+</div>
+<h2>Cleanings</h2>
+<div class="table-wrap"><table class="stack"><thead><tr><th>Kind</th><th>Start</th><th>End</th><th class="num">Temperature</th><th>Final rinse</th><th>Note</th><th>By</th></tr></thead><tbody>{{range .D.Cleanings}}<tr><td data-label="Kind">{{.Kind}}</td><td data-label="Start">{{datetime .From}}</td><td data-label="End">{{datetime .To}}</td><td class="num" data-label="Temperature">{{if .Temp}}{{num .Temp}} °C{{else}}–{{end}}</td><td data-label="Final rinse">{{if .OK}}{{badge "good" "Clean"}}{{else}}{{badge "bad" "Not clean"}}{{end}}</td><td data-label="Note">{{.Note}}</td><td data-label="By">{{.By}}</td></tr>{{else}}<tr><td colspan="7" class="empty">No cleaning yet.</td></tr>{{end}}</tbody></table></div>
+<p class="hint">CIP is needed after a drink with an allergen that the next drink does not contain, after a stronger flavour or colour, and when the last CIP is too long ago. Between two other drinks a rinse is enough. The same drink needs nothing.</p>
+{{template "history" .D.History}}
+{{end}}

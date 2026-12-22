@@ -1,0 +1,6 @@
+{{define "content"}}
+<div class="page-head"><h1>Articles</h1>{{if can $ "supervisor"}}<a class="button" href="/articles/new">Add article</a>{{end}}</div>
+<div class="table-wrap"><table class="stack"><thead><tr><th>Article</th><th>Drink</th><th class="num">Content</th><th class="num">Lowest mean fill</th><th class="num">In a case</th><th class="num">Cases on a pallet</th><th class="num">Shelf life</th><th>State</th></tr></thead>
+<tbody>{{range .D}}<tr><td data-label="Article">{{if can $ "supervisor"}}<a href="/articles/{{.ID}}/edit">{{.Label}}</a>{{else}}{{.Label}}{{end}}</td><td data-label="Drink">{{.Drink}}</td><td class="num" data-label="Content">{{num .Ml}} ml</td><td class="num" data-label="Lowest mean fill">{{num .MinFill}} ml</td><td class="num" data-label="In a case">{{.PerCase}}</td><td class="num" data-label="On a pallet">{{.PerPallet}}</td><td class="num" data-label="Shelf life">{{.Months}} months</td><td data-label="State">{{template "inuse" .Active}}</td></tr>
+{{else}}<tr><td colspan="8" class="empty">No articles yet.</td></tr>{{end}}</tbody></table></div>
+{{end}}

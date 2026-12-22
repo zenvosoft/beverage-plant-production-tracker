@@ -1,0 +1,6 @@
+{{define "content"}}
+<div class="page-head"><h1>Tanks and lines</h1>{{if can $ "supervisor"}}<a class="button" href="/equipment/new">Add tank or line</a>{{end}}</div>
+<div class="table-wrap"><table class="stack"><thead><tr><th>Name</th><th>Kind</th><th class="num">Size</th><th>In use by</th><th>Last drink</th><th>Last CIP</th><th>State</th></tr></thead>
+<tbody>{{range .D}}<tr><td data-label="Name"><a href="/equipment/{{.ID}}">{{.Label}}</a></td><td data-label="Kind">{{template "kind" .Kind}}</td><td class="num" data-label="Size">{{if eq .Kind "tank"}}{{num .Capacity}} L{{else}}{{num .Speed}}/h{{end}}</td><td data-label="In use by">{{or .Hygiene.Busy "–"}}</td><td data-label="Last drink">{{if .Hygiene.Last}}{{.Hygiene.Last.Name}}{{else}}–{{end}}</td><td data-label="Last CIP"><span>{{if .Hygiene.LastCIP.IsZero}}never{{else}}{{datetime .Hygiene.LastCIP}}{{end}}{{if .Hygiene.Overdue}} {{badge "bad" "overdue"}}{{end}}</span></td><td data-label="State">{{template "inuse" .Active}}</td></tr>
+{{else}}<tr><td colspan="7" class="empty">No tanks or lines yet.</td></tr>{{end}}</tbody></table></div>
+{{end}}

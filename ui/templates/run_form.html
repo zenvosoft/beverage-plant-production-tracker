@@ -1,0 +1,9 @@
+{{define "content"}}
+<h1>Start filling run</h1>
+<form method="post" class="card">
+{{csrf $}}{{formerror .D.F}}
+<div class="form-grid">{{input .D.F "lot" "Lot, as printed on the container" "text" "required" "maxlength=30"}}{{choose .D.F "line_id" "Line" .D.Lines "required"}}{{choose .D.F "article_id" "Article" .D.Articles "required"}}{{input .D.F "at" "Start" "datetime-local" "required"}}</div>
+<p class="hint">The line must be free and clean enough for this drink.</p>
+<div class="actions"><button type="submit">Start</button><a class="button ghost" href="/runs">Cancel</a></div>
+</form>
+{{end}}
